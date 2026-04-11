@@ -56,20 +56,29 @@ def driver(app_config, request):
     Фикстура для инициализации браузера.
     """
     options = Options()
+    # Запускает браузер в развернутом на весь экран окне.
     options.add_argument("--start-maximized")
+    # Отключает использование графического процессора.
     options.add_argument("--disable-gpu")
     # options.add_argument("--headless=new")  # Раскомментируй для headless
-    
+
+    # Автоматическое скачивание и настройка совместимости версии ChromeFriver.
     driver = webdriver.Chrome(
         service=ChromeService(ChromeDriverManager().install()),
         options=options
     )
-    
+
+    # Устанавливает глобальное неявное ожидание:
+    # драйвер будет автоматически ждать
+    # появления элементов в DOM указанное время
+    # перед выбросом исключения NoSuchElementException.
     driver.implicitly_wait(app_config["timeout"])
+    # Открывает браузер и переходит по базовому URL
+    # из конфигурации, начиная сессию тестирования на нужной странице.
     driver.get(app_config["base_url"])
-    
+
     yield driver  # ← Тест выполняется здесь
-    
+
     # Теардаун: закрываем браузер
     driver.quit()
 
